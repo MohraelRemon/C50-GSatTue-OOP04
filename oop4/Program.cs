@@ -190,6 +190,72 @@ namespace oop4
             // Calling sealed override method in PriorityInternationalShipment:
             priorityIntlDemo.GenerateCustomsReport();
             #endregion
+            DeliveryUtilities.PrintSystemTitle("Assignment 05 - Copying, Statics & Extensions");
+
+            // 1 & 2. Reference assignment vs CopyShipment
+            Shipment shipment1 = new StandardShipment("SH501", "Monitor", 3m, 80m, new DeliveryAddress("Cairo", "Tahrir", 10));
+            Shipment shipment2 = shipment1;
+            shipment2.Description = "Changed via Reference";
+
+            Console.WriteLine($"shipment1 == shipment2 (same ref): {ReferenceEquals(shipment1, shipment2)}");
+            Console.WriteLine($"shipment1 Desc: {shipment1.Description} | shipment2 Desc: {shipment2.Description}");
+
+            // 3. Shallow Copy
+            Shipment shallowCopy = shipment1.ShallowCopy();
+            Console.WriteLine($"Different Shipment object (Shallow): {!ReferenceEquals(shipment1, shallowCopy)}");
+            Console.WriteLine($"Same DeliveryAddress (Shallow): {ReferenceEquals(shipment1.Destination, shallowCopy.Destination)}");
+
+            // 4. Deep Copy
+            Shipment deepCopy = shipment1.DeepCopy();
+            deepCopy.Destination.City = "Giza";
+            Console.WriteLine($"Before/After DeepCopy -> Original: {shipment1.Destination.City} | Copied: {deepCopy.Destination.City}");
+            Console.WriteLine($"Same DeliveryAddress object? (Deep): {ReferenceEquals(shipment1.Destination, deepCopy.Destination)}");
+
+            // 5, 6, 7. Static counter, constructor & method
+            Console.WriteLine($"Total Shipments Created : {Shipment.GetTotalShipmentsCreated()}");
+
+            // 8. Extension methods & Partial method tracking update
+            Console.WriteLine(shipment1.GetSummary());
+            shipment1.UpdateTrackingStatus("Out for Delivery");
+            Console.WriteLine($"IsDelivered (before): {shipment1.IsDelivered()}");
+            shipment1.UpdateTrackingStatus("Delivered");
+            Console.WriteLine($"IsDelivered (after) : {shipment1.IsDelivered()}");
+            /*
+ * Part 01 — Theoretical Questions
+ *
+ * Q1 — Object Copying
+ * a) Assigning one object variable to another copies the reference (memory address), not the object itself,
+ *    so both variables point to the same heap instance.
+ * b) No. It does not allocate a new object (new is not called), so mutations made through one reference
+ *    are visible through the other.
+ * c) Copying a reference creates another alias to the same object, whereas copying an object allocates
+ *    a separate instance (with isolation depending on whether it is shallow or deep).
+ *
+ * Q2 — Shallow Copy vs Deep Copy
+ * a) A Shallow Copy creates a new object and copies field values directly (value types and reference pointers as-is).
+ * b) A Deep Copy creates a new object and recursively clones referenced internal objects so mutable state is isolated.
+ * c) Reference-type members continue to point to the same underlying objects in memory.
+ * d) Reference-type members get independent cloned objects, so edits in one copy do not affect the other.
+ * e) Changing a copied shipment's DeliveryAddress (e.g., from Cairo to Giza) without mutating the original
+ *    shipment's address.
+ *
+ * Q3 — Static Members
+ * a) A static field belongs to the class itself (one shared copy across all instances), whereas an instance field
+ *    has a separate copy per object.
+ * b) A static method is invoked on the type without an instance. No, it cannot directly access instance members
+ *    because there is no 'this' reference (unless an object is passed explicitly).
+ * c) A static constructor initializes static state and runs automatically once before the type is first used
+ *    or instantiated; it cannot be called manually.
+ * d) A static class is sealed/abstract at the CLR level and contains only static members (such as DeliveryUtilities).
+ *    No, you cannot instantiate it with 'new'.
+ *
+ * Q4 — Extension Methods
+ * a) An Extension Method lets you add methods to an existing type without modifying its source code or inheriting from it.
+ * b) The 'this' modifier on the first parameter (e.g., this Shipment shipment).
+ * c) Inside a non-generic, non-nested static class, brought into scope via its namespace (using).
+ * d) No. They can only access members visible at the call site (public, or internal within the same assembly).
+ */
+
         }
     }
 }

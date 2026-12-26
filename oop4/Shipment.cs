@@ -1,13 +1,24 @@
 ﻿using System;
+using oop4;
 
 namespace oop1
 {
-    public abstract class Shipment
+    public abstract partial class Shipment
     {
         private string _trackingCode;
         private string _description;
         private decimal _weight;
         private decimal _deliveryFee;
+
+        public static int TotalShipmentsCreated { get; private set; }
+
+        static Shipment()
+        {
+            TotalShipmentsCreated = 0;
+            Console.WriteLine("Shipment System Initialized");
+        }
+
+        public static int GetTotalShipmentsCreated() => TotalShipmentsCreated;
 
         public Shipment(string trackingCode)
             : this(trackingCode, "Unknown", 1m, 50m, default)
@@ -26,6 +37,8 @@ namespace oop1
             _weight = weight > 0m ? weight : 1m;
             _deliveryFee = deliveryFee > 0m ? deliveryFee : 50m;
             Destination = destination;
+
+            TotalShipmentsCreated++;
         }
 
         public string TrackingCode
@@ -96,6 +109,28 @@ namespace oop1
             {
                 Weight = newWeight + packingWeight;
             }
+        }
+
+        private partial void OnTrackingStatusChanged(string newStatus)
+        {
+            Console.WriteLine($"Tracking status changed to: {newStatus}");
+        }
+
+        public virtual Shipment CopyShipment() => ShallowCopy();
+
+        public Shipment ShallowCopy()
+        {
+            return (Shipment)MemberwiseClone();
+        }
+
+        public virtual Shipment DeepCopy()
+        {
+            Shipment copy = (Shipment)MemberwiseClone();
+            copy.Destination = new DeliveryAddress(
+                Destination.City,
+                Destination.Street,
+                Destination.BuildingNumber);
+            return copy;
         }
     }
 }
